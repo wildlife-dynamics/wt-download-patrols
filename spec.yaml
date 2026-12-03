@@ -52,6 +52,19 @@ requirements:
   - name: ecoscope-platform
     version: ">=2.31.0, <2.32.0"
     channel: https://repo.prefix.dev/ecoscope-workflows/
+  # QA-only: ecoscope v2.31.0 + ecoscope-earthranger-io-core v0.0.29 (yanked on prefix); never merged.
+  - name: ecoscope
+    git: https://github.com/wildlife-dynamics/ecoscope.git
+    rev: 032e0cece180c5c4c6e501911db2ee0c54e70a57
+    extras: [platform]
+  # ecoscope's pyproject needs sqlalchemy<2.1, but its conda recipe doesn't pin it.
+  - name: sqlalchemy
+    version: "<2.1"
+    channel: conda-forge
+  # io-core's pyproject needs geoarrow-c<0.4 (geoarrow-pyarrow 0.2.x); its conda recipe doesn't pin it.
+  - name: geoarrow-c
+    version: "<0.4"
+    channel: conda-forge
   - name: pydeck
     version: 0.9.2
     channel: conda-forge
