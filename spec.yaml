@@ -738,6 +738,22 @@ workflow:
           argnames: gdf
           argvalues: ${{ workflow.traj_for_map.return }}
 
+      # The legend reads the chosen category column, which the display renames can rename away
+      # (patrol_serial_number), so the layer gets the pre-rename gdf; tooltips read the parquet.
+      - name: Keep Trajectory Groups with Geometry for the Legend
+        id: traj_legend_gdf
+        task: maybe_skip_df
+        skipif:
+          conditions:
+            - any_is_empty_df
+            - any_dependency_skipped
+            - all_geometry_are_none
+        partial:
+          skip: false
+        mapvalues:
+          argnames: df
+          argvalues: ${{ workflow.skip_traj_map.return }}
+
       - name: Combine Trajectory gdf and Data URL
         id: combine_traj_gdf_and_url
         task: groupbykey
@@ -746,7 +762,7 @@ workflow:
             - never
         partial:
           iterables:
-            - ${{ workflow.traj_for_map.return }}
+            - ${{ workflow.traj_legend_gdf.return }}
             - ${{ workflow.persist_traj_for_map.return }}
 
       # Events without a location stay in the download but not on the map.
