@@ -713,7 +713,7 @@ workflow:
 
       # The native map reads each layer's rows from a GeoArrow parquet file. A group
       # with nothing to draw is skipped on both the gdf and the url side, so
-      # `groupbykey` drops it and the layer only sees complete (gdf, url) pairs.
+      # the pair keeps it as a skip and its map shows an empty view.
       - name: Keep Trajectory Groups with Geometry
         id: traj_for_map
         task: maybe_skip_df
@@ -756,7 +756,7 @@ workflow:
 
       - name: Combine Trajectory gdf and Data URL
         id: combine_traj_gdf_and_url
-        task: groupbykey
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
             - never
@@ -801,7 +801,7 @@ workflow:
 
       - name: Combine Event gdf and Data URL
         id: combine_events_gdf_and_url
-        task: groupbykey
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
             - never
@@ -861,7 +861,6 @@ workflow:
         skipif:
           conditions:
             - never
-          unpack_depth: 1
         partial:
           iterables:
             - ${{ workflow.patrol_traj_map_layers.return }}
